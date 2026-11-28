@@ -1,6 +1,6 @@
-# Power BI Report Server Edit Skill
+# Power BI Report Server Agent Skill
 
-A Codex Skill and command-line toolkit for editing legacy Power BI Report Server reports. It is designed to reduce agent token use by inspecting PBIX structure, applying model edits with the Tabular Object Model (TOM), and returning short diffs and validation results. Power BI Desktop for Report Server handles native Save As and changes that require the visual editor.
+An [Agent Skill](https://agentskills.io/) and command-line toolkit for editing legacy Power BI Report Server reports. It is designed to reduce token use in coding agents by inspecting PBIX structure, applying model edits with the Tabular Object Model (TOM), and returning short diffs and validation results. Power BI Desktop for Report Server handles native Save As and changes that require the visual editor.
 
 ## What the skill supports
 
@@ -21,11 +21,12 @@ The toolkit targets OnPrem PBIX packages that contain legacy `Report/Layout`. It
 - Windows and Windows PowerShell 5.1 for model editing and native Save As.
 - Python 3.11 or newer. The Python CLI uses only the standard library.
 - Power BI Desktop for Report Server from the same release as the destination Report Server. The toolkit loads TOM and ADOMD libraries from that Desktop installation.
-- Codex with Windows Computer Use and `node_repl` for the included UI helpers. You can also perform the planned visual changes and Save As manually in Desktop RS.
 
-The package inspection and offline preview commands use Python alone. The end-to-end workflow was tested on Windows with PowerShell 5.1, Python 3.13, and Desktop RS 2.158.1602.0. Use the executable and package versions for your own Report Server deployment.
+The package inspection and offline preview commands use Python alone. Agents with local shell access can run the CLI. The included UI automation uses Codex Windows Computer Use and `node_repl`. In other agents, run the planned visual steps and Save As manually in Desktop RS, then continue with the CLI verification.
 
-### Set up the toolkit and optional Codex Skill
+The full workflow was tested with Codex on Windows using PowerShell 5.1, Python 3.13, and Desktop RS 2.158.1602.0. The Claude Code and GitHub Copilot installation paths below follow their documented skill directories. Full workflows in those agents remain untested. Use the executable and package versions for your own Report Server deployment.
+
+### Set up the toolkit
 
 Open PowerShell and run:
 
@@ -33,7 +34,6 @@ Open PowerShell and run:
 git clone https://github.com/BehnamZare96/powerbi-rs-edit.git
 Set-Location .\powerbi-rs-edit
 Copy-Item -LiteralPath .\config.example.json -Destination .\config.json
-.\install.ps1
 ```
 
 Open `config.json` and set the following values:
@@ -55,19 +55,31 @@ python -I $tool --config $config doctor
 python -I $tool inspect 'C:\Reports\KnownGood.pbix'
 ```
 
-The installer uses the configured `CODEX_HOME` skills directory or the current user's `.codex\skills` directory. Use `.\install.ps1 -SkillRoot 'C:\Path\To\Skills'` for a different location. The CLI runs directly from the clone as well. Keep your machine's `config.json` outside the installed skill directory and pass its path explicitly.
+### Install the skill for your agent
+
+Run the command for your agent from the cloned repository. The skill directory includes `SKILL.md`, scripts, and the workflow reference.
+
+| Agent | PowerShell command |
+| --- | --- |
+| Codex | `.\install.ps1` |
+| Claude Code | `.\install.ps1 -SkillRoot "$env:USERPROFILE\.claude\skills"` |
+| GitHub Copilot in VS Code | `.\install.ps1 -SkillRoot "$env:USERPROFILE\.copilot\skills"` |
+
+The default installer location is the `skills` directory under `CODEX_HOME` or the current user's `.codex` directory. For other Agent Skills hosts, pass a skill directory recognized by that host using `-SkillRoot`. Use the CLI directly from the clone for terminal-only workflows. Keep your machine's `config.json` outside the installed skill directory and pass its path explicitly.
+
+See the host documentation for personal and project skill locations. [Claude Code](https://code.claude.com/docs/en/skills) · [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills)
 
 ### Upgrade or uninstall
 
 Pull the repository and run `.\install.ps1` again to upgrade the installed skill. Run `.\install.ps1 -Action Uninstall` to remove the installed copy. If you installed with `-SkillRoot`, pass the same value when upgrading or uninstalling.
 
-## Use from Codex
+## Use from an agent
 
-Start a local Codex chat for the folder that contains your report. Give Codex the report path, configuration path, and requested change. For example:
+Start a local agent session with access to the report folder. Select `powerbi-rs-edit` using your agent's skill picker, then provide the report path, configuration path, and requested change.
 
-> Use $powerbi-rs-edit with C:\Tools\powerbi-rs-edit\config.json. In C:\Reports\Operations.pbix, add a measure named Example Score to the Demo table with DAX 21 * 2 and number format 0. Preview the changes, save to a new PBIX, then reopen it and validate the result.
+> Use the powerbi-rs-edit skill with C:\Tools\powerbi-rs-edit\config.json. In C:\Reports\Operations.pbix, add a measure named Example Score to the Demo table with DAX 21 * 2 and number format 0. Preview the changes, save to a new PBIX, then reopen it and validate the result.
 
-In the desktop app, the **Skills** page lists your installed skills. You can also type the skill name in the prompt. If the new chat does not resolve the name, include the full path to the installed `powerbi-rs-edit\SKILL.md` in the message.
+In Codex, invoke `$powerbi-rs-edit`. In Claude Code, use `/powerbi-rs-edit`. In Copilot, select the skill from the chat's `/` menu. If your agent does not resolve the name, include the full path to the installed `powerbi-rs-edit\SKILL.md` in the message.
 
 ## Use from the command line
 
