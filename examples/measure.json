@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "operations": [
+    {
+      "kind": "measure",
+      "table": "Demo",
+      "name": "Example Score",
+      "expression": "21 * 2",
+      "formatString": "0",
+      "description": "Synthetic numeric example.",
+      "expected_number": 42
+    }
+  ]
+}

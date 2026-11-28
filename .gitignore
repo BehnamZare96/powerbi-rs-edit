@@ -1,0 +1,14 @@
+work/
+config.json
+__pycache__/
+*.py[cod]
+*.pbix
+*.pbit
+*.pbip
+*.pbir
+*.abf
+*.bim
+*.tmdl
+*.log
+.env
+.env.*

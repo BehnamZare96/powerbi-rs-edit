@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "operations": [
+    {
+      "kind": "card",
+      "page": "Overview",
+      "reference": {"type": "card", "measure": "Revenue"},
+      "table": "Demo",
+      "measure": "Example Score",
+      "position": {"x": 400, "y": 32}
+    }
+  ]
+}

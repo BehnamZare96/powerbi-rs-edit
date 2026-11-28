@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "operations": [
+    {
+      "kind": "matrix_order",
+      "page": "Overview",
+      "matrix": {"type": "pivotTable", "measure": "Revenue"},
+      "left": "Demo.Cost",
+      "right": "Demo.Revenue"
+    }
+  ]
+}
